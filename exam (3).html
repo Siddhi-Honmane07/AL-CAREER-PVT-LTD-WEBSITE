@@ -1,0 +1,317 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#123b73">
+  <title>AL Careers | Online Examination</title>
+  <style>
+    :root { --navy:#123b73; --blue:#1d5da8; --gold:#d5ad55; --ink:#17263b; --muted:#68778b; --line:#dce4ee; --bg:#f4f7fb; --white:#fff; --green:#16834b; --red:#b42318; }
+    * { box-sizing:border-box; }
+    body { margin:0; background:var(--bg); color:var(--ink); font-family:Inter,Arial,sans-serif; }
+    .top { background:var(--navy); color:white; padding:20px 16px; text-align:center; border-bottom:4px solid var(--gold); }
+    .top h1 { margin:0; font-size:clamp(22px,4vw,30px); letter-spacing:.3px; }
+    .top p { margin:7px 0 0; color:#e5edf8; font-size:14px; }
+    .wrap { width:min(960px, calc(100% - 28px)); margin:26px auto 50px; }
+    .panel { background:white; border:1px solid var(--line); border-radius:15px; padding:clamp(18px,4vw,30px); box-shadow:0 8px 28px rgba(22,48,80,.06); }
+    h2 { color:var(--navy); margin:0 0 16px; font-size:22px; }
+    .intro { color:var(--muted); line-height:1.6; margin:0 0 20px; }
+    label { display:block; font-weight:650; margin:15px 0 7px; }
+    input { width:100%; padding:13px 14px; border:1px solid #cbd6e3; border-radius:9px; font:inherit; font-size:16px; outline-color:var(--blue); }
+    button { border:0; border-radius:9px; padding:12px 19px; background:var(--blue); color:white; font:inherit; font-weight:700; cursor:pointer; }
+    button:hover { background:var(--navy); }
+    button:disabled { opacity:.55; cursor:not-allowed; }
+    .primary { width:100%; margin-top:20px; }
+    .secondary { background:#edf3fa; color:var(--navy); border:1px solid #cfdae8; }
+    .hidden { display:none !important; }
+    .note { padding:12px 14px; background:#f4f8fd; border-left:4px solid var(--gold); border-radius:7px; line-height:1.55; margin:15px 0; }
+    .error { color:var(--red); background:#fff3f2; border:1px solid #ffd2ce; border-radius:8px; padding:11px 13px; margin-top:14px; }
+    .exam-head { display:flex; gap:12px; justify-content:space-between; align-items:center; flex-wrap:wrap; margin-bottom:18px; }
+    .timer { font-weight:800; color:var(--navy); background:#fff7e5; border:1px solid #f0d99e; border-radius:9px; padding:10px 14px; font-variant-numeric:tabular-nums; }
+    .progress { color:var(--muted); font-size:14px; }
+    .subject { color:var(--blue); font-size:13px; font-weight:750; text-transform:uppercase; letter-spacing:.7px; margin-bottom:9px; }
+    .qtext { font-size:19px; line-height:1.55; font-weight:650; margin:0 0 18px; white-space:pre-wrap; }
+    .options { display:grid; gap:10px; }
+    .option { display:flex; align-items:flex-start; gap:11px; padding:13px; border:1px solid var(--line); border-radius:10px; cursor:pointer; line-height:1.45; margin:0; }
+    .option:hover { border-color:var(--blue); background:#f7faff; }
+    .option input { width:auto; margin:3px 0 0; accent-color:var(--blue); }
+    .nav { display:flex; gap:10px; justify-content:space-between; margin-top:22px; flex-wrap:wrap; }
+    .nav .right { display:flex; gap:10px; margin-left:auto; }
+    .status { min-height:20px; margin-top:12px; color:var(--muted); font-size:13px; }
+    .confirm { text-align:center; padding:35px 15px; }
+    .confirm .mark { width:62px; height:62px; display:grid; place-items:center; border-radius:50%; background:#e8f7ef; color:var(--green); font-size:32px; margin:0 auto 17px; }
+    .small { color:var(--muted); font-size:13px; line-height:1.5; }
+    @media (max-width:520px) { .wrap { margin-top:16px; } .nav { display:grid; grid-template-columns:1fr 1fr; } .nav .right { display:contents; } .nav button { width:100%; } .qtext { font-size:17px; } }
+  </style>
+</head>
+<body>
+  <header class="top">
+    <h1>AL Careers</h1>
+    <p>Online Examination Portal</p>
+  </header>
+
+  <main class="wrap">
+    <section id="instructions" class="panel">
+      <h2>Examination Instructions</h2>
+      <ol style="line-height:1.8;padding-left:22px">
+        <li>The examination contains exactly 50 multiple-choice questions.</li>
+        <li>You have 90 minutes to complete the examination.</li>
+        <li>Each correct answer carries 4 marks.</li>
+        <li>Each incorrect answer carries a penalty of 0.5 marks.</li>
+        <li>Unanswered questions receive zero marks.</li>
+        <li>Your selected answers are saved automatically when you select an option.</li>
+        <li>You may move between questions using Previous and Next.</li>
+        <li>The examination is submitted automatically when the server-side timer expires.</li>
+        <li>Only one attempt is allowed for each registration/receipt number.</li>
+      </ol>
+      <div class="note">The 90-minute timer starts on the server only after you click <strong>Click to Start Exam</strong>. Your attempt will be recorded at that moment. Do not click until you are ready.</div>
+      <label for="candidateName">Candidate name</label>
+      <input id="candidateName" type="text" autocomplete="name" maxlength="120" placeholder="Enter your full name">
+      <label for="registrationNumber">Registration / Receipt number</label>
+      <input id="registrationNumber" type="text" autocomplete="off" maxlength="80" placeholder="Enter your registration number">
+      <button id="beginBtn" class="primary">Click to Start Exam</button>
+      <div id="instructionError" role="alert"></div>
+    </section>
+
+    <section id="exam" class="panel hidden">
+      <div class="exam-head">
+        <div>
+          <div id="examTitle" style="font-weight:800;color:var(--navy)">AL Careers Examination</div>
+          <div id="candidateLabel" class="small"></div>
+        </div>
+        <div class="timer" id="timer">90:00</div>
+      </div>
+      <div class="progress" id="progress"></div>
+      <div style="height:7px;background:#e8edf4;border-radius:99px;margin:9px 0 22px;overflow:hidden"><div id="progressBar" style="height:100%;width:0;background:var(--blue);transition:width .2s"></div></div>
+      <div id="subject" class="subject"></div>
+      <p id="questionText" class="qtext"></p>
+      <div id="options" class="options"></div>
+      <div class="nav">
+        <button id="prevBtn" class="secondary">Previous</button>
+        <div class="right">
+          <button id="nextBtn">Next</button>
+          <button id="submitBtn" style="background:#16834b">Submit Exam</button>
+        </div>
+      </div>
+      <div id="saveStatus" class="status" aria-live="polite"></div>
+      <div id="examError" role="alert"></div>
+    </section>
+
+    <section id="confirmation" class="panel hidden confirm">
+      <div class="mark">✓</div>
+      <h2>Your response has been submitted!</h2>
+      <p class="intro">Your examination response has been recorded successfully.</p>
+    </section>
+  </main>
+
+<script>
+(() => {
+  "use strict";
+
+  // Public publishable key is intended for browser use. Never put the service-role key here.
+  const FUNCTION_URL = "https://occpoazqkgpwcfrllhqo.supabase.co/functions/v1/al-careers-exam";
+  const SUPABASE_PUBLIC_KEY = "sb_publishable_gJqdSkVAS_e1oz9yljV1IA_cDhCYioT";
+
+  const $ = (id) => document.getElementById(id);
+  const sections = ["instructions", "exam", "confirmation"];
+  let candidateName = "";
+  let registrationNumber = "";
+  let attempt = null;
+  let exam = null;
+  let questions = [];
+  let currentIndex = 0;
+  let timerHandle = null;
+  let submitting = false;
+  let saveQueue = Promise.resolve();
+  let saveFailure = null;
+  const selectedAnswers = new Map();
+
+  function showSection(id) {
+    sections.forEach(s => $(s).classList.toggle("hidden", s !== id));
+    window.scrollTo({ top: 0, behavior: "smooth" });
+  }
+  function showError(id, message) {
+    const el = $(id); el.className = "error"; el.textContent = message;
+  }
+  function clearError(id) {
+    const el = $(id); el.className = ""; el.textContent = "";
+  }
+  async function api(action, extra = {}) {
+    const response = await fetch(FUNCTION_URL, {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json",
+        "apikey": SUPABASE_PUBLIC_KEY,
+        "Authorization": "Bearer " + SUPABASE_PUBLIC_KEY
+      },
+      body: JSON.stringify({ action, ...extra })
+    });
+    let data;
+    try { data = await response.json(); }
+    catch { throw new Error("The server returned an unreadable response. Please contact the exam administrator."); }
+    if (!response.ok || data?.ok === false) throw new Error(data?.error || `Request failed (${response.status}).`);
+    return data;
+  }
+  function getOptionEntries(raw) {
+    if (Array.isArray(raw)) {
+      return raw.map((v, i) => {
+        if (v && typeof v === "object") {
+          const key = v.key ?? v.label ?? String.fromCharCode(65 + i);
+          return [String(key), String(v.text ?? v.value ?? v.option ?? "")];
+        }
+        return [String.fromCharCode(65 + i), String(v)];
+      });
+    }
+    if (raw && typeof raw === "object") return Object.entries(raw).map(([k,v]) => [String(k), String(v)]);
+    return [];
+  }
+  function enqueueSave(questionId, selectedOption) {
+    saveFailure = null;
+    saveQueue = saveQueue.then(() => saveAnswer(questionId, selectedOption)).catch(err => {
+      saveFailure = err;
+      $("saveStatus").textContent = "Answer not saved: " + err.message + " — please keep this page open and retry.";
+      throw err;
+    });
+    saveQueue.catch(() => {});
+  }
+  async function saveAnswer(questionId, selectedOption) {
+    await api("save_answer", {
+      attempt_id: attempt.id,
+      question_id: questionId,
+      selected_option: selectedOption
+    });
+    $("saveStatus").textContent = "Answer saved.";
+  }
+  function renderQuestion() {
+    const q = questions[currentIndex];
+    if (!q) return;
+    $("progress").textContent = `Question ${currentIndex + 1} of ${questions.length}`;
+    $("progressBar").style.width = `${((currentIndex + 1) / questions.length) * 100}%`;
+    $("subject").textContent = q.subject || "Question";
+    $("questionText").textContent = q.question_text || "";
+    $("options").replaceChildren();
+    const entries = getOptionEntries(q.options);
+    if (!entries.length) {
+      showError("examError", "Options for this question are unavailable. Please contact the administrator.");
+    } else {
+      clearError("examError");
+      entries.forEach(([key, value]) => {
+        const label = document.createElement("label");
+        label.className = "option";
+        const radio = document.createElement("input");
+        radio.type = "radio"; radio.name = "answer"; radio.value = key;
+        radio.checked = selectedAnswers.get(q.id) === key;
+        radio.addEventListener("change", () => {
+          selectedAnswers.set(q.id, key);
+          $("saveStatus").textContent = "Saving your answer…";
+          enqueueSave(q.id, key);
+        });
+        const text = document.createElement("span");
+        text.textContent = `${key}. ${value}`;
+        label.append(radio, text);
+        $("options").append(label);
+      });
+    }
+    $("prevBtn").disabled = currentIndex === 0;
+    $("nextBtn").disabled = currentIndex === questions.length - 1;
+    $("saveStatus").textContent = selectedAnswers.has(q.id) ? "Selected answer is saved or being saved." : "No answer selected.";
+  }
+  function startTimer() {
+    const expiry = new Date(attempt.expires_at).getTime();
+    if (!Number.isFinite(expiry)) {
+      showError("examError", "The server did not provide a valid examination deadline. Contact the administrator.");
+      return;
+    }
+    const tick = () => {
+      const remaining = Math.max(0, Math.ceil((expiry - Date.now()) / 1000));
+      const mins = Math.floor(remaining / 60);
+      const secs = remaining % 60;
+      $("timer").textContent = `${String(mins).padStart(2,"0")}:${String(secs).padStart(2,"0")}`;
+      if (remaining <= 0) {
+        clearInterval(timerHandle);
+        finishExam(true);
+      }
+    };
+    tick();
+    timerHandle = setInterval(tick, 1000);
+  }
+  async function finishExam(automatic = false) {
+    if (submitting || !attempt) return;
+    submitting = true;
+    $("submitBtn").disabled = true;
+    $("prevBtn").disabled = true;
+    $("nextBtn").disabled = true;
+    $("saveStatus").textContent = automatic ? "Time is over. Submitting your examination…" : "Submitting your examination…";
+    try {
+      await saveQueue;
+      if (saveFailure) throw saveFailure;
+      const result = await api("submit_exam", { attempt_id: attempt.id });
+      if (result?.ok !== true || result?.submitted !== true) {
+        throw new Error("The server did not confirm submission.");
+      }
+      clearInterval(timerHandle);
+      showSection("confirmation");
+    } catch (err) {
+      submitting = false;
+      $("submitBtn").disabled = false;
+      $("prevBtn").disabled = currentIndex === 0;
+      $("nextBtn").disabled = currentIndex === questions.length - 1;
+      $("saveStatus").textContent = "";
+      showError("examError", "Submission could not be confirmed: " + err.message + " Please keep this page open and retry. If time has expired, contact the administrator.");
+    }
+  }
+
+  $("beginBtn").addEventListener("click", async () => {
+    clearError("instructionError");
+    candidateName = $("candidateName").value.trim();
+    registrationNumber = $("registrationNumber").value.trim();
+    if (!candidateName || !registrationNumber) {
+      showError("instructionError", "Please enter both your name and registration/receipt number.");
+      return;
+    }
+    $("beginBtn").disabled = true;
+    $("beginBtn").textContent = "Starting examination…";
+    try {
+      const data = await api("start_exam", {
+        candidate_name: candidateName,
+        registration_number: registrationNumber
+      });
+      exam = data.exam;
+      attempt = data.attempt;
+      questions = Array.isArray(data.questions) ? data.questions : [];
+      if (!attempt?.id || !attempt?.expires_at || questions.length !== 50) {
+        throw new Error(`The examination could not start. The server must return an attempt and exactly 50 questions (received ${questions.length}). Contact the administrator; do not click Start Exam repeatedly.`);
+      }
+      if (!Number.isFinite(new Date(attempt.expires_at).getTime())) {
+        throw new Error("The server returned an invalid examination deadline. Contact the administrator.");
+      }
+      $("examTitle").textContent = exam?.title || "AL Careers Examination";
+      $("candidateLabel").textContent = candidateName;
+      currentIndex = 0;
+      showSection("exam");
+      renderQuestion();
+      startTimer();
+    } catch (err) {
+      showError("instructionError", err.message);
+    } finally {
+      $("beginBtn").disabled = false;
+      $("beginBtn").textContent = "Click to Start Exam";
+    }
+  });
+
+  $("prevBtn").addEventListener("click", () => {
+    if (currentIndex > 0) { currentIndex--; renderQuestion(); }
+  });
+  $("nextBtn").addEventListener("click", () => {
+    if (currentIndex < questions.length - 1) { currentIndex++; renderQuestion(); }
+  });
+  $("submitBtn").addEventListener("click", () => {
+    if (confirm("Are you sure you want to submit your examination? You cannot change your answers after submission.")) finishExam(false);
+  });
+  window.addEventListener("beforeunload", (event) => {
+    if (attempt && !submitting) { event.preventDefault(); event.returnValue = ""; }
+  });
+})();
+</script>
+</body>
+</html>
