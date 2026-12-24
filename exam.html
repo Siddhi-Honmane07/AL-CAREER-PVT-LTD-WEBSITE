@@ -261,6 +261,71 @@
     }
   }
 
+  // Browser activity monitoring
+  const violationCooldown = new Map();
+  let blurCheckTimer = null;
+  let monitoringStarted = false;
+  let fullscreenWasActive = false;
+
+  function logViolation(eventType, details = {}) {
+    if (!attempt || submitting) return;
+
+    const now = Date.now();
+    const previous = violationCooldown.get(eventType) || 0;
+
+    // Prevent repeated logging of the same event within 5 seconds.
+    if (now - previous < 5000) return;
+    violationCooldown.set(eventType, now);
+
+    api("log_violation", {
+      attempt_id: attempt.id,
+      event_type: eventType,
+      details
+    }).catch(() => {
+      // Monitoring must not interrupt the examination.
+    });
+  }
+
+  function startMonitoring() {
+    if (monitoringStarted) return;
+    monitoringStarted = true;
+    fullscreenWasActive = Boolean(document.fullscreenElement);
+
+    document.addEventListener("visibilitychange", () => {
+      if (document.hidden) {
+        logViolation("visibility_hidden", {
+          message: "Exam page became hidden."
+        });
+      }
+    });
+
+    window.addEventListener("blur", () => {
+      clearTimeout(blurCheckTimer);
+
+      blurCheckTimer = setTimeout(() => {
+        if (!document.hidden && !document.hasFocus()) {
+          logViolation("window_blur", {
+            message: "Browser window lost focus."
+          });
+        }
+      }, 1500);
+    });
+
+    window.addEventListener("focus", () => {
+      clearTimeout(blurCheckTimer);
+    });
+
+    document.addEventListener("fullscreenchange", () => {
+      if (fullscreenWasActive && !document.fullscreenElement) {
+        logViolation("fullscreen_exit", {
+          message: "Fullscreen mode was exited."
+        });
+      }
+
+      fullscreenWasActive = Boolean(document.fullscreenElement);
+    });
+  }
+
   $("beginBtn").addEventListener("click", async () => {
     clearError("instructionError");
     candidateName = $("candidateName").value.trim();
@@ -289,6 +354,7 @@
       $("candidateLabel").textContent = candidateName;
       currentIndex = 0;
       showSection("exam");
+      startMonitoring();
       renderQuestion();
       startTimer();
     } catch (err) {
